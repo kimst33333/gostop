@@ -22,7 +22,7 @@
   const NAMES = { G: '광', Y: '열끗', T: '띠', P: '피', D: '쌍피', Z: '쓰리피' };
   const cardEl = Cards.face.map((src, i) => {
     const b = document.createElement('button');
-    b.className = 'card'; b.innerHTML = `<span class="in"><img alt="" src="${src}"><img class="bk" alt="" src="${Cards.back}"></span>`;
+    b.className = 'card'; b.innerHTML = `<span class="in"><img alt="" src="${src}"><img class="bk" alt="" src="${Cards.back}"></span>${i < 48 ? `<span class="num">${E.mon(i) + 1}</span>` : ''}`;
     b.onclick = () => tapCard(i);
     $('cards').append(b); return b;
   });
@@ -121,7 +121,7 @@
     else if (m.k === 'any') h = `<b>무조건 <em>×${m.x}</em></b><span>누가 이겨도 ${m.x}배</span>`;
     else if (m.k === 'cards') h = `<div class="mc">${m.cards.map(c => `<img alt="${E.mon(c) + 1}월 ${NAMES[E.KIND[c]]}" class="${own(c)}" src="${Cards.face[c]}">`).join('')}</div><span>한 장마다 +1배</span>`;
     else if (m.k === 'race') h = `<b>${RACE[m.g]} ${m.n}장 <em>×${m.x}</em></b><span>${m.by < 0 ? '먼저 모으면 성공!' : m.by ? '상대가 성공했어요' : '내가 성공했어요!'}</span>`;
-    else h = `<b>콤보 <em>×${E.misMul(S, 0)}</em></b><span>낸 패, 뒤집은 패 다 맞으면 +1배<br>상대 ×${E.misMul(S, 1)}</span>`;
+    else h = `<b>콤보 <em>×${E.misMul(S, 0)}</em></b><span>둘 다 맞으면 +1배<br>상대 ×${E.misMul(S, 1)}</span>`;
     $('mis').innerHTML = `<div class="in ${m && m.k === 'race' && m.by === 0 ? 'done' : ''}"><i>미션${S.carry > 1 ? ' · 이번 판 ' + S.carry + '배' : ''}</i>${h}<i>1점 ${won(UNIT[lv])}</i></div>`;
   }
 
@@ -221,7 +221,13 @@
     if (tap && c >= 50) tap('flip'); else if (tap && V.hands[0].includes(c)) tap(c); else if (tap && S.pass[0] && V.deck.includes(c)) tap('flip');
   }
   function hints(on) {
-    cardEl.forEach((e, c) => e.classList.toggle('can', !!on && (c >= 50 || V.hands[0].includes(c) && (E.joker(c) || V.floor.some(f => E.mon(f) === E.mon(c))))));
+    // 짝이 되는 패는 손과 바닥 양쪽에 굵은 노란 띠 + 같은 달 숫자를 크게, 짝 없는 손패는 살짝 어둡게
+    const mine = V.hands[0], months = V.floor.filter(c => !E.joker(c)).map(E.mon), hit = c => c < 48 && months.includes(E.mon(c)), any = mine.some(hit);
+    cardEl.forEach((e, c) => {
+      const inHand = !!on && mine.includes(c), pair = inHand ? hit(c) : !!on && c < 48 && V.floor.includes(c) && mine.some(h => h < 48 && E.mon(h) === E.mon(c));
+      e.classList.toggle('can', !!on && c >= 50 || inHand && (pair || E.joker(c))); e.classList.toggle('fit', pair && !inHand); e.classList.toggle('dim', inHand && any && !pair && !E.joker(c));
+      e.toggleAttribute('data-m', pair);
+    });
     $('turn').textContent = on ? '내 차례!' : ''; $('board').classList.toggle('my', !!on);
   }
   async function myMove(g) {
@@ -366,7 +372,7 @@
   function apply() { Sound.opt.sfx = !!D.set.sfx; Sound.opt.talk = !!D.set.talk; document.documentElement.style.setProperty('--sp', D.set.sp); }
   $('openSet').onclick = () => { Sound.init(); settings(); };
   $('openRules').onclick = () => ask(`<h2>규칙</h2><div class="rules">
-    <p>같은 달 그림끼리 짝을 맞춰 가져옵니다. 왼쪽 위 숫자가 달이에요. 화살표가 뜬 패는 바닥에 짝이 있어요. <b>7점</b>이 되면 고나 스톱을 고릅니다.</p>
+    <p>같은 달 그림끼리 짝을 맞춰 가져옵니다. 왼쪽 위 숫자가 달이에요. 노란 띠가 뜬 패는 짝이 있어요. 손패와 바닥에서 노란 숫자가 같은 것끼리 짝이에요. <b>7점</b>이 되면 고나 스톱을 고릅니다.</p>
     <h3>점수</h3><p>광 3장 3점(비광이 끼면 2점), 4장 4점, 5장 15점<br>고도리(새 그림 3장) 5점<br>홍단·청단·초단 각각 3점<br>열끗 5장, 띠 5장부터 1점, 한 장 늘 때마다 1점<br>피 10장부터 1점, 한 장 늘 때마다 1점(쌍피는 2장, 쓰리피는 3장)<br>9월 술잔은 열끗과 쌍피 중 유리한 쪽으로 저절로 셉니다</p>
     <h3>보너스 패</h3><p>2피와 3피가 한 장씩 있어요. 내면 내 피가 되고, 상대 피도 한 장 가져오고, 새 패를 한 장 받아 이어서 칩니다. 뒤집다 나와도 내 거예요. 뻑이 나면 같이 묶여요.</p>
     <h3>미션</h3><p>판마다 하나씩 나와요. 이긴 사람이 미션을 했으면 그만큼 배가 됩니다.<br>무조건: 누가 이겨도 몇 배<br>그림 패: 이긴 사람이 가진 그림 한 장마다 +1배<br>먼저 모으기: 광 2장, 열끗 3장, 띠 4장 중 하나를 먼저 모은 사람<br>콤보: 낸 패와 뒤집은 패가 둘 다 맞을 때마다 +1배(5배까지)</p>
