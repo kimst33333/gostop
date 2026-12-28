@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17402c">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="고스톱">
+<title>고스톱</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="menu" class="screen">
+  <h1>고스톱</h1>
+  <p id="wallet"></p>
+  <button id="resume" class="big gold" hidden>하던 판 이어서 하기</button>
+  <h2>누구랑 칠까요?</h2>
+  <div id="levels"></div>
+  <div class="row"><button id="openRules">규칙 보기</button><button id="openSet">소리·속도</button></div>
+</main>
+
+<main id="game" class="screen" hidden>
+  <div id="board">
+    <div id="opp" class="bar">
+      <div id="face"></div>
+      <div class="who"><b id="oppName"></b><span id="oppMoney"></span></div>
+      <div class="score"><b id="oppScore">0</b>점<i id="oppGo"></i></div>
+    </div>
+    <div id="capO" class="tray"></div>
+    <div id="felt"></div>
+    <div id="capM" class="tray"></div>
+    <div id="me" class="bar">
+      <div class="score"><b id="myScore">0</b>점<i id="myGo"></i></div>
+      <div class="who"><b>나</b><span id="myMoney"></span></div>
+      <button id="passBtn" hidden></button>
+      <button id="quit" aria-label="처음 화면으로">☰</button>
+    </div>
+    <div id="cards"></div>
+    <div id="bubble" hidden></div>
+    <div id="fx"></div>
+    <div id="turn"></div>
+  </div>
+</main>
+
+<div id="modal" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<script src="engine.js"></script>
+<script src="cards.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
