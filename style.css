@@ -164,3 +164,15 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 .wide #sheet .picks img{width:92px}
 .wide #sheet .col{flex-direction:row}.wide #sheet .col button{flex:1;font-size:20px}
 .wide #sheet .opt button{min-height:44px;padding:4px 14px}
+
+/* 내면 무엇이 되는지: 모으는 중은 띠, 완성은 크게 깜빡 */
+.tag{position:absolute;left:-3px;right:-3px;bottom:-3px;z-index:3;display:flex;flex-direction:column;pointer-events:none}
+.tag i{font-style:normal;font-weight:900;font-size:25px;line-height:31px;text-align:center;white-space:nowrap;letter-spacing:-.04em;color:#fff;background:#1e1a22;border:3px solid #1e1a22}
+.tag i:last-child{border-radius:0 0 12px 12px}
+.tag .hong{background:#d21f2b}.tag .cheong{background:#2449a6}.tag .cho{background:#1f7a3a}.tag .godori{background:#7a3fa8}.tag .gwang{background:#c25a00}.tag .mission{background:#6d4122}
+.tag .godori{font-size:21px}
+.tag .done{font-size:35px;line-height:44px;border-color:#fff;outline:3px solid #1e1a22;border-radius:12px!important;animation:tagpop .45s infinite alternate}
+.tag .godori.done{font-size:29px}
+@keyframes tagpop{from{transform:scale(.96)}to{transform:scale(1.06)}}
+#sheet .picks button{position:relative}
+@media (prefers-reduced-motion:reduce){.tag .done{animation:none}}

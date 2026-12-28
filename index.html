@@ -49,6 +49,10 @@
 </main>
 
 <div id="modal" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<script>
+/* 파일 하나라도 못 받으면(인터넷이 잠깐 끊김) 저절로 다시 연다. 세 번까지 */
+addEventListener('error', e => { if (e.target.tagName !== 'SCRIPT') return; let n = 9; try { n = +sessionStorage.retry || 0; sessionStorage.retry = n + 1; } catch (x) { /* 저장 막힌 폰은 그대로 둔다 */ } if (n < 3) setTimeout(() => location.reload(), 700 * (n + 1)); }, true);
+</script>
 <script src="engine.js"></script>
 <script src="cards.js"></script>
 <script src="lines.js"></script>

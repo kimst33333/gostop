@@ -26,7 +26,7 @@
   const NAMES = { G: '광', Y: '열끗', T: '띠', P: '피', D: '쌍피', Z: '쓰리피' };
   const cardEl = Cards.face.map((src, i) => {
     const b = document.createElement('button');
-    b.className = 'card'; b.innerHTML = `<span class="in"><img alt="" src="${src}"><img class="bk" alt="" src="${Cards.back}"></span>${i < 48 ? `<span class="num">${E.mon(i) + 1}</span>` : ''}`;
+    b.className = 'card'; b.innerHTML = `<span class="in"><img alt="" src="${src}"><img class="bk" alt="" src="${Cards.back}"></span>${i < 48 ? `<span class="num">${E.mon(i) + 1}</span><span class="tag"></span>` : ''}`;
     b.onclick = () => tapCard(i);
     $('cards').append(b); return b;
   });
@@ -78,7 +78,7 @@
     loose.forEach((c, i) => put(c, dx + g.w * (.55 + i * .3), dy, g.w, true, 280 + i));
     for (const m in V.slot) if (!by[m]) delete V.slot[m];
     for (const m in by) {
-      const a = by[m], q = cell(slotOf(m)), k = a.length, st = k > 1 ? Math.min(g.w * .42, (g.cw - g.w - 4) / (k - 1)) : 0, x0 = q.x + (g.cw - g.w - st * (k - 1)) / 2, y = q.y + (g.ch - g.w * 1.52) / 2;
+      const a = by[m].sort((x, y) => 'ZDPTYG'.indexOf(E.KIND[x]) - 'ZDPTYG'.indexOf(E.KIND[y])), q = cell(slotOf(m)), k = a.length, st = k > 1 ? Math.min(g.w * .42, (g.cw - g.w - 4) / (k - 1)) : 0, x0 = q.x + (g.cw - g.w - st * (k - 1)) / 2, y = q.y + (g.ch - g.w * 1.52) / 2;
       a.forEach((c, i) => put(c, x0 + st * i, y + (k > 1 ? (i - (k - 1) / 2) * 3 : 0), g.w, true, 60 + i));
     }
     if (V.lift !== undefined) put(V.lift, dx - g.w * .1, dy - g.w * .3, g.w * 1.2, true, 300);
@@ -171,7 +171,7 @@
     return new Promise(r => { m.onclick = e => { const b = e.target.closest('[data-v]'); if (b) { Sound.play('tap'); m.hidden = true; r(b.dataset.v); } else if (e.target === m && !mid) { m.hidden = true; r(''); } }; });
   }
   const btns = a => '<div class="btns">' + a.map(b => `<button data-v="${b[0]}" class="${b[2] || ''}">${b[1]}</button>`).join('') + '</div>';
-  const cardBtns = a => '<div class="picks">' + a.map(c => `<button data-v="${c}" aria-label="${E.mon(c) + 1}월 ${NAMES[E.KIND[c]]}"><img alt="" src="${Cards.face[c]}"></button>`).join('') + '</div>';
+  const cardBtns = (a, own) => '<div class="picks">' + a.map(c => `<button data-v="${c}" aria-label="${E.mon(c) + 1}월 ${NAMES[E.KIND[c]]}"><img alt="" src="${Cards.face[c]}"><span class="tag">${tags(goals(own.concat(c)))}</span></button>`).join('') + '</div>';
 
   /* ---------- 사건 재생 ---------- */
   const rm = (a, c) => { const i = a.indexOf(c); if (i >= 0) a.splice(i, 1); };
@@ -224,6 +224,27 @@
   function tapCard(c) { // 폭탄 패(50·51)나 뒷패를 누르면 뒤집기만
     if (tap && c >= 50) tap('flip'); else if (tap && V.hands[0].includes(c)) tap(c); else if (tap && S.pass[0] && V.deck.includes(c)) tap('flip');
   }
+  /* 이 패들을 가져오면 무엇이 되나: [글, 완성인가, 색]. 상대가 한 장이라도 가져가 이미 깨진 것은 뺀다 */
+  const TAG = ['godori', 'hong', 'cheong', 'cho'];
+  function goals(gain) {
+    const me = V.caps[0], op = V.caps[1], r = [], G = a => a.filter(c => E.KIND[c] === 'G').length;
+    E.SETS.forEach((q, i) => {
+      if (!gain.some(c => q[0].includes(c)) || q[0].some(c => op.includes(c))) return;
+      const n = q[0].filter(c => me.includes(c) || gain.includes(c)).length;
+      r.push([n === 3 ? q[2] + '!' : `${q[2]} ${n}/3`, n === 3, TAG[i], n * 10 + q[1]]);
+    });
+    if (G(gain) && G(op) < 3) {
+      const n = G(me) + G(gain);
+      r.push([n >= 3 ? ['삼광!', '사광!', '오광!'][n - 3] : `광 ${n}/3`, n >= 3, 'gwang', n * 10 + 4]);
+    }
+    if (S.mis && S.mis.k === 'cards' && gain.some(c => S.mis.cards.includes(c))) r.push(['미션', false, 'mission', 1]);
+    return r.sort((a, b) => b[1] - a[1] || b[3] - a[3]).slice(0, 2);
+  }
+  const tags = a => a.map(x => `<i class="${x[2]}${x[1] ? ' done' : ''}">${x[0]}</i>`).join('');
+  function gains(c) { // 손패 c 를 냈을 때 바닥에서 가져올 수 있는 묶음들
+    const f = V.floor.filter(x => x < 48 && E.mon(x) === E.mon(c)), same = V.hands[0].filter(x => x < 48 && E.mon(x) === E.mon(c));
+    return f.length === 3 ? [[c, ...f]] : f.length === 1 && same.length === 3 ? [[...same, ...f]] : f.map(x => [c, x]);
+  }
   function hints(on) {
     // 짝이 되는 패는 손과 바닥 양쪽에 굵은 노란 띠 + 같은 달 숫자를 크게, 짝 없는 손패는 살짝 어둡게
     const mine = V.hands[0], months = V.floor.filter(c => !E.joker(c)).map(E.mon), hit = c => c < 48 && months.includes(E.mon(c)), any = mine.some(hit);
@@ -231,6 +252,11 @@
       const inHand = !!on && mine.includes(c), pair = inHand ? hit(c) : !!on && c < 48 && V.floor.includes(c) && mine.some(h => h < 48 && E.mon(h) === E.mon(c));
       e.classList.toggle('can', !!on && c >= 50 || inHand && (pair || E.joker(c))); e.classList.toggle('fit', pair && !inHand); e.classList.toggle('dim', inHand && any && !pair && !E.joker(c));
       e.toggleAttribute('data-m', pair);
+      const tg = e.querySelector('.tag'); if (!tg) return;
+      if (!pair) { tg.innerHTML = ''; return; }
+      // 바닥 패에는 그 패 자신이 보태는 것만
+      const g = inHand ? gains(c).map(goals) : mine.filter(h => h < 48 && E.mon(h) === E.mon(c)).flatMap(h => gains(h).filter(q => q.includes(c)).map(q => goals(q).filter(x => goals([c]).some(y => y[2] === x[2]))));
+      tg.innerHTML = tags(g.sort((a, b) => (b[0] ? b[0][1] * 100 + b[0][3] : 0) - (a[0] ? a[0][1] * 100 + a[0][3] : 0))[0] || []);
     });
     $('turn').textContent = on ? '내 차례!' : ''; $('board').classList.toggle('my', !!on);
   }
@@ -252,7 +278,7 @@
       if (mine[0].joker) { hints(false); return mine[0]; }
       const pl = mine.filter(m => !m.bomb && !m.shake);
       if (pl.length > 1) {
-        const a = await ask('<h2>어느 패를 먹을까요?</h2>' + cardBtns(pl.map(m => m.pick))); chk(g);
+        const a = await ask('<h2>어느 패를 먹을까요?</h2>' + cardBtns(pl.map(m => m.pick), [c])); chk(g);
         if (!a) continue; hints(false); return pl.find(m => m.pick === +a);
       }
       hints(false); return pl[0];
@@ -271,7 +297,7 @@
           ev = E.play(S, mv);
         } else if (S.phase === 'pick') {
           let k;
-          if (p === 0) { do { k = await ask('<h2>뒤집은 패로 무엇을 먹을까요?</h2>' + cardBtns(S.pend.op)); chk(g); } while (!k); k = +k; } else k = E.ai.pick(S, lv, null, 250);
+          if (p === 0) { do { k = await ask('<h2>뒤집은 패로 무엇을 먹을까요?</h2>' + cardBtns(S.pend.op, S.pend.held.concat(S.pend.d))); chk(g); } while (!k); k = +k; } else k = E.ai.pick(S, lv, null, 250);
           ev = E.pick(S, k);
         } else {
           let go;
@@ -377,7 +403,7 @@
   function apply() { Sound.opt.sfx = !!D.set.sfx; Sound.opt.talk = !!D.set.talk; document.documentElement.style.setProperty('--sp', D.set.sp); }
   $('openSet').onclick = () => { Sound.init(); settings(); };
   $('openRules').onclick = () => ask(`<h2>규칙</h2><div class="rules">
-    <p>같은 달 그림끼리 짝을 맞춰 가져옵니다. 왼쪽 위 숫자가 달이에요. 노란 띠가 뜬 패는 짝이 있어요. 손패와 바닥에서 노란 숫자가 같은 것끼리 짝이에요. <b>7점</b>이 되면 고나 스톱을 고릅니다.</p>
+    <p>같은 달 그림끼리 짝을 맞춰 가져옵니다. 왼쪽 위 숫자가 달이에요. 노란 띠가 뜬 패는 짝이 있어요. 손패와 바닥에서 노란 숫자가 같은 것끼리 짝이에요. 패 아래에 '홍단!'이라고 뜨면 그 패를 내서 홍단이 완성된다는 뜻이고, '홍단 2/3'은 석 장 중 두 장째라는 뜻이에요. <b>7점</b>이 되면 고나 스톱을 고릅니다.</p>
     <h3>점수</h3><p>광 3장 3점(비광이 끼면 2점), 4장 4점, 5장 15점<br>고도리(새 그림 3장) 5점<br>홍단·청단·초단 각각 3점<br>열끗 5장, 띠 5장부터 1점, 한 장 늘 때마다 1점<br>피 10장부터 1점, 한 장 늘 때마다 1점(쌍피는 2장, 쓰리피는 3장)<br>9월 술잔은 열끗과 쌍피 중 유리한 쪽으로 저절로 셉니다</p>
     <h3>보너스 패</h3><p>2피와 3피가 한 장씩 있어요. 내면 내 피가 되고, 상대 피도 한 장 가져오고, 새 패를 한 장 받아 이어서 칩니다. 뒤집다 나와도 내 거예요. 뻑이 나면 같이 묶여요.</p>
     <h3>미션</h3><p>판마다 하나씩 나와요. 이긴 사람이 미션을 했으면 그만큼 배가 됩니다.<br>무조건: 누가 이겨도 몇 배<br>그림 패: 이긴 사람이 가진 그림 한 장마다 +1배<br>먼저 모으기: 광 2장, 열끗 3장, 띠 4장 중 하나를 먼저 모은 사람<br>콤보: 낸 패와 뒤집은 패가 둘 다 맞을 때마다 +1배(5배까지)</p>
@@ -395,6 +421,6 @@
   document.addEventListener('pointerdown', () => Sound.init(), true);
   new ResizeObserver(() => { if (!$('game').hidden) { const old = Z && Z.grid.cols; measure(); if (V && old !== Z.grid.cols) V.slot = {}; layout(); } }).observe($('board'));
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { /* 없어도 놀이는 된다 */ });
-  apply(); menu();
+  apply(); menu(); try { sessionStorage.removeItem('retry'); } catch (e) { /* 저장 막힌 폰 */ }
   if (location.hostname === 'localhost') window.__t = { get S() { return S; }, get V() { return V; }, get Z() { return Z; }, D, unitOf, cardEl, say, tap: c => tapCard(c), ready: () => !!tap };
 })();
