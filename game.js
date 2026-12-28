@@ -8,58 +8,6 @@
     { name: '너굴이', tag: '중수', desc: '욕심쟁이' },
     { name: '여우댁', tag: '고수', desc: '눈치 백 단' },
     { name: '호선생', tag: '초고수', desc: '패를 다 외움' }];
-  /* 대사: hello 시작, lead 이기는 중(놀림), behind 지는 중(징징), slow 오래 생각할 때,
-     youBad 내가 뻑, meBad 자기 뻑, youGood 내가 잘함, meGood 자기가 잘함, youGo, meGo, win 상대 승, lost 상대 패, nag 나가리 */
-  const LINES = [null, {
-    hello: ['삐약! 잘 부탁드려요~', '오늘은 꼭 이길 거예요, 삐약!'],
-    lead: ['삐약삐약~ 제가 이기고 있지요~', '어머, 저 초보인데요~? 삐약!', '메롱메롱~ 못 잡겠지요~'],
-    behind: ['히잉, 살살 해 주세요~', '삐약… 저 울 거예요~', '한 번만 봐주세요, 네~?'],
-    slow: ['삐약? 주무세요~?', '저 알 하나 낳고 올까요~?'],
-    youBad: ['꺄하하! 뻑이다, 뻑!', '삐약! 고맙습니다~ 제가 먹을게요~'],
-    meBad: ['으앙, 싸 버렸어요~', '삐약… 못 본 걸로 해 주세요~'],
-    youGood: ['헉! 너무 잘하세요~', '삐약?! 어떻게 하셨어요~?'],
-    meGood: ['우와, 저 천재인가 봐요~', '삐약삐약! 봤어요? 봤어요~?'],
-    youGo: ['네? 고라고요~? 무서워요~'], meGo: ['고! 고! 삐약 고!'],
-    win: ['만세! 제가 이겼어요~ 삐약!', '에헤헤, 병아리한테 졌대요~'],
-    lost: ['으앙~ 엄마한테 이를 거예요~', '히잉, 한 판만 더 해요~'], nag: ['어라? 아무도 못 이겼네요~']
-  }, {
-    hello: ['도토리 걸고 한 판 할까요~?', '내 주머니가 비었거든요, 흐흐~'],
-    lead: ['흐흐흐, 도토리가 쌓이네~', '이러다 집문서까지 따겠는데요~?', '아이고 배부르다~ 또 주세요~'],
-    behind: ['어어, 내 도토리~! 돌려줘요~', '너굴너굴… 작전이 틀렸네~', '에잇, 오늘 패가 왜 이래~'],
-    slow: ['패 닳겠어요~ 얼른 내요~', '낮잠 한숨 자고 올게요~'],
-    youBad: ['어이쿠, 싸셨네~ 잘 먹겠습니다~', '흐흐, 그건 내 간식이네~'],
-    meBad: ['앗, 뻑! 이건 연습이에요, 연습~', '너굴… 다시 하면 안 될까요~?'],
-    youGood: ['엥? 그걸 가져가요~?', '아이고 아까워라, 내 건데~'],
-    meGood: ['냠냠! 맛있다~', '이 맛에 고스톱 치지~'],
-    youGo: ['고~? 욕심내다 큰코다쳐요~'], meGo: ['고! 배가 덜 찼어요~'],
-    win: ['흐흐, 도토리 잘 받을게요~', '또 오세요~ 단골손님~'],
-    lost: ['내 도토리… 겨울 어떡해~', '흥, 오늘은 봐준 거예요~'], nag: ['에이, 헛배만 불렀네~']
-  }, {
-    hello: ['어머, 또 지러 오셨어요~?', '호호, 살살 해 드릴게요~'],
-    lead: ['호호호~ 벌써 끝난 것 같은데요~?', '어머나, 손이 미끄러우세요~?', '제 꼬리나 구경하세요~ 살랑살랑~'],
-    behind: ['어머 어머, 이게 아닌데~', '흥! 꼬리가 다 빠지겠네~', '호호… 아직 안 끝났거든요~'],
-    slow: ['호호, 화투패에 꽃 피겠어요~', '고민하면 주름 생겨요~'],
-    youBad: ['어머! 싸셨어요~? 호호호~', '이런 건 제가 치워 드려야죠~'],
-    meBad: ['어머, 창피해라~ 보지 마세요~', '아이참, 꼬리에 걸렸잖아요~'],
-    youGood: ['어머, 제법이신데요~?', '흥, 그 정도는 저도 해요~'],
-    meGood: ['호호, 이게 바로 기술이에요~', '눈 깜짝할 새 가져갔지요~?'],
-    youGo: ['어머, 고요~? 후회하실 텐데~'], meGo: ['고! 더 놀다 가셔야죠~'],
-    win: ['호호호, 여우한테 홀리셨네요~', '한 판 더~? 또 따 드릴게요~'],
-    lost: ['어머, 이럴 리가 없는데~ 흑흑~', '흥! 한 판 더 해요, 얼른~'], nag: ['호호, 무승부라니 싱거워라~']
-  }, {
-    hello: ['어흥. 이 산에서 내가 제일 잘 치지.', '으흠, 도전을 받아 주마.'],
-    lead: ['허허, 호랑이 굴에 들어왔구먼~', '어흥! 아직도 모르겠느냐~', '곶감이나 챙겨 오게나~'],
-    behind: ['어, 어흥…? 이럴 리가 없는데~', '크흠! 발톱이 걸렸을 뿐이네~', '어흑, 호랑이 체면이 말이 아니네~'],
-    slow: ['허허, 담배 한 대 피우던 시절 다 가겠네~', '으흠, 해가 저무는구먼~'],
-    youBad: ['허허허! 고맙게 먹겠네~', '어흥! 뻑 냄새가 나는구먼~'],
-    meBad: ['크흠… 원숭이도 나무에서 떨어지는 법~', '이, 이건 미끼라네~'],
-    youGood: ['호오, 보통이 아니구먼~', '어흥? 그 수를 보았단 말인가~'],
-    meGood: ['다 계산한 대로일세~', '허허, 이쯤이야~'],
-    youGo: ['고라? 간이 배 밖에 나왔구먼~'], meGo: ['고! 어흥!'],
-    win: ['허허, 백 년은 더 배우고 오게나~', '어흥! 잘 놀았네~'],
-    lost: ['어흑… 이빨 빠진 호랑이가 됐네~', '크흥, 자네를 산신령으로 모시겠네~'], nag: ['으흠, 산이 고요하구먼~']
-  }];
-
   /* ---------- 저장 ---------- */
   let D = { me: SEED, opp: POT.slice(), rec: [0, [0, 0], [0, 0], [0, 0], [0, 0]], set: { sfx: 1, talk: 1, sp: 1 }, carry: 1, starter: 0, lv: 1, game: null };
   try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.opp) { D = Object.assign(D, o); if (!o.v) D.opp = D.opp.map((x, i) => x + Math.max(0, POT[i] - SEED)); } } catch (e) { /* 처음이거나 저장이 막힌 폰 */ }
@@ -174,15 +122,22 @@
     if (m) { $('face').innerHTML = Cards.avatar(lv, m); clearTimeout(moodT); moodT = setTimeout(() => mood(), 2800); return; }
     const d = V ? diff() : 0; $('face').innerHTML = Cards.avatar(lv, d >= 3 ? 'smug' : d <= -3 ? 'sad' : 'calm');
   }
-  const FEEL = { hello: 'calm', lead: 'smug', behind: 'sad', slow: 'calm', youBad: 'smug', meBad: 'sad', youGood: 'wow', meGood: 'smug', youGo: 'wow', meGo: 'smug', win: 'smug', lost: 'sad', nag: 'wow' };
+  const FEEL = { hello: 'calm', lead: 'smug', behind: 'sad', slow: 'calm', youBad: 'smug', meBad: 'sad', youGood: 'wow', meGood: 'smug', youGo: 'wow', meGo: 'smug', win: 'smug', lost: 'sad', nag: 'wow', ha: 'smug', hu: 'sad' };
+  /* 말하기: 한 번에 하나만. 잡담은 드문드문(CHAT 간격), 큰일(뻑·고·승패)은 하던 말을 끊고 바로 */
+  const BIG = ['hello', 'youBad', 'meBad', 'youGo', 'meGo', 'win', 'lost', 'nag'], CHAT = 14000, SOON = 6000;
+  let lastSay = 0, lastLine = {};
   function say(k) {
-    const f = FEEL[k]; mood(f);
+    mood(FEEL[k]);
     if (!D.set.talk) return;
-    const t = rnd(LINES[lv][k]), b = $('bubble');
-    b.hidden = true; void b.offsetWidth; b.textContent = t; b.hidden = false;
-    clearTimeout(bubT); bubT = setTimeout(() => { b.hidden = true; }, 3000);
-    if (k !== 'hello') Sound.laugh(f === 'smug' ? 'giggle' : f === 'sad' ? 'sob' : f === 'wow' ? 'gasp' : 'tap', lv);
-    const g = gen; setTimeout(() => { if (g === gen) Sound.talk(t, lv); }, k === 'hello' ? 0 : f === 'calm' ? 100 : 650);
+    const now = Date.now(), big = BIG.includes(k), good = k === 'youGood' || k === 'meGood';
+    if (!big && (Sound.talking() || now - lastSay < (good ? SOON : CHAT))) return;
+    if ((k === 'lead' || k === 'behind') && Math.random() < .4) k = k === 'lead' ? 'ha' : 'hu'; // 말 대신 웃음·훌쩍
+    const a = LINES[lv][k], id = lv + k; let i = Math.floor(Math.random() * a.length);
+    if (i === lastLine[id]) i = (i + 1) % a.length;
+    lastLine[id] = i; lastSay = now;
+    const b = $('bubble'); b.hidden = true; void b.offsetWidth; b.textContent = a[i]; b.hidden = false;
+    const len = Sound.talk(lv, k, i);
+    clearTimeout(bubT); bubT = setTimeout(() => { b.hidden = true; }, Math.max(2200, len * 1000 + 500));
   }
   function boom(t, bad) {
     const e = document.createElement('div'); e.className = 'boom' + (bad ? ' bad' : ''); e.textContent = t;
@@ -299,7 +254,7 @@
         }
         save();
         const spoke = await animate(ev, g), d = diff();
-        if (!spoke && S.phase === 'play' && Math.abs(d) >= 2 && Math.random() < .3) say(d > 0 ? 'lead' : 'behind'); else if (!spoke) mood();
+        if (!spoke && S.phase === 'play' && Math.abs(d) >= 2 && Math.random() < .22) say(d > 0 ? 'lead' : 'behind'); else if (!spoke) mood();
       }
       await wait(500); chk(g); await finish(g);
     } catch (e) { if (e !== STOP) throw e; }
@@ -332,7 +287,7 @@
 
   /* ---------- 화면 전환 ---------- */
   function start(level, resume) {
-    const g = ++gen; Sound.init(); Sound.hush(); tap = null; lv = D.lv = level; $('modal').hidden = true; $('bubble').hidden = true; $('fx').innerHTML = '';
+    const g = ++gen; Sound.init(); Sound.hush(); tap = null; lv = D.lv = level; Sound.load(lv); lastSay = 0; $('modal').hidden = true; $('bubble').hidden = true; $('fx').innerHTML = '';
     if (resume && D.game) S = D.game; else { S = E.fresh(D.starter, D.carry); D.game = S.phase === 'over' ? null : S; }
     save(); $('menu').hidden = true; $('game').hidden = false; document.documentElement.style.setProperty('--sp', D.set.sp);
     $('oppName').textContent = `${WHO[lv].name} (${WHO[lv].tag})`; measure();
@@ -343,7 +298,7 @@
       if (g !== gen) return;
       V = full; Sound.play('deal'); layout(); bars();
       await wait(900); if (g !== gen) return;
-      if (S.res && S.res.chongtong) { boom('총통!'); Sound.play('bomb'); await wait(1300); } else if (!resume) { say('hello'); if (S.carry > 1) boom(S.carry + '배 판!'); }
+      if (S.res && S.res.chongtong) { boom('총통!'); Sound.play('bomb'); await wait(1300); } else if (!resume) { Promise.race([Sound.load(lv), wait(1500)]).then(() => { if (g === gen) say('hello'); }); if (S.carry > 1) boom(S.carry + '배 판!'); }
       loop(g);
     }, 350);
   }
@@ -366,7 +321,7 @@
       if (!a) return;
       const [k, v] = a.split(':'); D.set[k] = +v; apply(); save();
       if (k === 'sfx' && +v) { Sound.init(); Sound.play('slap'); }
-      if (k === 'talk') { if (+v) { Sound.init(); Sound.laugh('giggle', lv); } else { Sound.hush(); $('bubble').hidden = true; } }
+      if (k === 'talk') { if (+v) { Sound.init(); Sound.load(lv).then(() => Sound.talk(lv, 'ha', 0)); } else { Sound.hush(); $('bubble').hidden = true; } }
     }
   }
   function apply() { Sound.opt.sfx = !!D.set.sfx; Sound.opt.talk = !!D.set.talk; document.documentElement.style.setProperty('--sp', D.set.sp); }

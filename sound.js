@@ -1,7 +1,7 @@
-/* 효과음은 전부 그 자리에서 합성(음원 파일 없음). 말소리는 폰에 든 한국어 음성, 없으면 옹알이로 대신한다 */
+/* 효과음은 전부 그 자리에서 합성(음원 파일 없음). 말소리·웃음은 voice/ 의 음성 파일(_voice/make.py 로 만듦) */
 (function (g) {
   'use strict';
-  let ac = null, out = null, noiseBuf = null, voice = null;
+  let ac = null, out = null, noiseBuf = null, sfx = null, now = null;
   const opt = { sfx: true, talk: true };
 
   function init() {
@@ -10,14 +10,12 @@
       if (!A) return;
       ac = new A();
       const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
-      out = ac.createGain(); out.gain.value = .9; out.connect(comp); 
+      out = ac.createGain(); out.gain.value = .9; sfx = ac.createGain(); sfx.connect(comp); out.connect(sfx); 
       const soft = ac.createWaveShaper(), cv = new Float32Array(1025); // 겹쳐도 찢어지지 않게 부드럽게 눌러 준다
       for (let i = 0; i < 1025; i++) cv[i] = Math.tanh((i / 512 - 1) * 1.5) * .98;
       soft.curve = cv; comp.connect(soft); soft.connect(ac.destination);
       noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
       const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      // 아이폰은 첫 터치 때 한 번 말하게 해 둬야 나중에 말이 나온다
-      if (g.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
     }
     if (ac.state !== 'running') ac.resume();
   }
@@ -51,8 +49,6 @@
     tone(t, 520, 240, .09, .7 * k, 'triangle');                       // 폰 스피커로도 들리는 몸통 소리
     tone(t, 210, 62, .17, 1 * k, 'sine');
   }
-  const ha = (t, f, v) => { tone(t, f, f * .82, .1, v, 'sawtooth', { bp: 950, q: 2.2, att: .012 }); tone(t, f, f * .82, .1, v * .5, 'sawtooth', { bp: 2500, q: 4, att: .012 }); noise(t, .05, v * .12, 'highpass', 3000); };
-  const PITCH = [0, 1.45, 1, 1.2, .55];
 
   const S = {
     slap: () => slap(0, 1.15),
@@ -76,38 +72,38 @@
       [0, 3, 4, 6, 7, 8].forEach(i => { noise(i * .12, .12, .3, 'bandpass', 3800, 3500, 9); tone(i * .12, 120, 60, .12, .7, 'sine'); });
     },
     lose: () => { [392, 370, 349].forEach((f, i) => tone(i * .28, f, f * .98, .26, .4, 'sawtooth', { bp: 800, q: 1 })); tone(.84, 330, 200, .9, .45, 'sawtooth', { bp: 750, q: 1, vib: 7, depth: 14 }); },
-    coin: () => { for (let i = 0; i < 6; i++) tone(i * .07, 1500 + i * 130, 1550 + i * 130, .1, .22, 'square', { bp: 3000 }); },
-    giggle: lv => { const p = 420 * (PITCH[lv] || 1), n = lv === 4 ? 4 : 6; for (let i = 0; i < n; i++) ha(i * (lv === 4 ? .19 : .125), p * (1.12 - i * .035 + (i % 2) * .05), .75); },
-    sob: lv => { const p = 640 * (PITCH[lv] || 1); tone(0, p * 1.25, p * .8, .5, .4, 'triangle', { vib: 9, depth: 45, att: .05 }); tone(.58, p, p * 1.3, .1, .28, 'triangle', { att: .02 }); tone(.74, p * 1.15, p * .6, .6, .4, 'triangle', { vib: 8, depth: 40, att: .05 }); },
-    gasp: lv => { const p = 520 * (PITCH[lv] || 1); tone(0, p, p * 2, .2, .4, 'triangle', { att: .03 }); noise(0, .16, .2, 'bandpass', 1500, 3200, 1); }
+    coin: () => { for (let i = 0; i < 6; i++) tone(i * .07, 1500 + i * 130, 1550 + i * 130, .1, .22, 'square', { bp: 3000 }); }
   };
-  const TONE = [0, { pitch: 1.95, rate: 1.12 }, { pitch: 1.35, rate: 1.05 }, { pitch: 1.6, rate: 1.18 }, { pitch: .55, rate: .95 }];
-  function findVoice() {
-    if (!g.speechSynthesis) return;
-    const v = speechSynthesis.getVoices().filter(x => /^ko/i.test(x.lang));
-    voice = v.find(x => x.localService) || v[0] || null;
+  /* 말소리: 고른 상대 것만 받아 풀어 둔다. 말하는 동안 효과음을 낮춰 겹쳐도 말이 들리게 */
+  const bank = {}, loading = {};
+  function load(lv) {
+    if (!ac) return Promise.resolve();
+    return loading[lv] || (loading[lv] = Promise.all(Object.keys(LINES[lv]).flatMap(k => LINES[lv][k].map(async (_, i) => {
+      const id = `${lv}-${k}-${i}`;
+      try {
+        const r = await fetch(`voice/${id}.mp3`); if (!r.ok) throw r.status;
+        const d = await r.arrayBuffer(); bank[id] = await new Promise((y, n) => ac.decodeAudioData(d, y, n));
+      } catch (e) { loading[lv] = null; /* 못 받은 말은 말풍선만 뜨고, 다음 판에 다시 받는다 */ }
+    }))));
   }
-  if (g.speechSynthesis) { findVoice(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', findVoice); }
-  function talk(text, lv) {
-    if (!opt.talk || !ac) return;
-    const plain = text.replace(/[~♪…]/g, ' ').replace(/\s+/g, ' ').trim();
-    if (voice) {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(plain);
-      u.voice = voice; u.lang = 'ko-KR'; u.pitch = TONE[lv].pitch; u.rate = TONE[lv].rate; u.volume = 1;
-      speechSynthesis.speak(u);
-    } else if (ready()) {
-      let t = 0; const p = 330 * PITCH[lv];
-      for (const ch of plain.slice(0, 22)) {
-        if (/[가-힣]/.test(ch)) { const f = p * (1 + (ch.charCodeAt(0) % 7) * .06); tone(t, f, f * 1.08, .085, .4, 'sawtooth', { bp: 700 + (ch.charCodeAt(0) % 5) * 330, q: 3, att: .01 }); t += .095; } else t += .09;
-      }
-    }
+  function hush() {
+    if (!now) return;
+    const { s, v } = now, T = ac.currentTime; now = null;
+    v.gain.setTargetAtTime(0, T, .03); s.stop(T + .15); sfx.gain.setTargetAtTime(1, T, .1);
+  }
+  function talk(lv, k, i) { // 길이(초)를 돌려준다. 소리가 없으면 0
+    const b = bank[`${lv}-${k}-${i}`];
+    hush();
+    if (!opt.talk || !b || !ac || ac.state !== 'running') return 0;
+    const s = ac.createBufferSource(), v = ac.createGain(), T = ac.currentTime, me = { s, v };
+    s.buffer = b; v.gain.value = 1; s.connect(v); v.connect(ac.destination); s.start(T + .05); now = me;
+    sfx.gain.cancelScheduledValues(T); sfx.gain.setTargetAtTime(.5, T, .06);
+    s.onended = () => { if (now === me) { now = null; sfx.gain.setTargetAtTime(1, ac.currentTime, .15); } };
+    return b.duration;
   }
   g.Sound = {
-    opt, init, talk,
-    play(k, lv) { if (ready() && S[k]) S[k](lv); },
-    laugh(k, lv) { if (opt.talk && ready()) S[k](lv); }, // 놀리기를 끄면 같이 꺼지는 소리
-    hush() { if (g.speechSynthesis) speechSynthesis.cancel(); },
-    names: Object.keys(S), hasVoice: () => !!voice
+    opt, init, talk, load, hush, talking: () => !!now,
+    play(k) { if (ready() && S[k]) S[k](); },
+    names: Object.keys(S), bank
   };
 })(window);

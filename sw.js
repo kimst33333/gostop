@@ -1,5 +1,5 @@
 /* 인터넷이 되면 늘 새 파일, 안 되면 지난번에 받아 둔 파일로 연다 */
-const C = 'gostop-v1', F = ['./', 'style.css', 'engine.js', 'cards.js', 'sound.js', 'game.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const C = 'gostop-v1', F = ['./', 'style.css', 'engine.js', 'cards.js', 'lines.js', 'sound.js', 'game.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
