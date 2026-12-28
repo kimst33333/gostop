@@ -101,3 +101,9 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 #sheet .opt button.on{background:var(--red);color:#fff}
 @media (prefers-reduced-motion:reduce){.jolt,.card.can::after,#passBtn{animation:none}}
 @media (orientation:portrait) and (max-height:720px){#menu{gap:9px;padding-top:10px;padding-bottom:10px}#menu h1{font-size:38px}#menu .big{min-height:54px;font-size:22px}#levels{gap:9px}#levels svg{width:80px}#levels button{padding:7px 6px 8px}#levels b{font-size:22px}}
+
+/* 캐릭터가 살아 있는 느낌: 말랑말랑 숨쉬기 */
+#face svg,#levels svg,#sheet .svg svg{transform-origin:50% 100%;animation:mochi 1.9s ease-in-out infinite alternate}
+#levels button:nth-child(2n) svg{animation-delay:-.9s}
+@keyframes mochi{from{transform:scale(1.025,.965)}to{transform:scale(.985,1.02)}}
+@media (prefers-reduced-motion:reduce){#face svg,#levels svg,#sheet .svg svg{animation:none}}

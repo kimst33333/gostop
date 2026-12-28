@@ -135,24 +135,50 @@
   }
   const back = svg(`<rect width="100" height="152" rx="8" fill="#a3131d"/><rect x="5" y="5" width="90" height="142" rx="5" fill="${RED}"/>` + ring(8, a => { const [x, y] = pol(50, 76, 17, a); return C(x, y, 7, '#e2545b'); }) + C(50, 76, 9, '#e9737a'));
 
-  /* ---- 상대 캐릭터: 표정 calm(보통) smug(놀림) sad(징징) wow(깜짝) ---- */
+  /* ---- 상대 캐릭터: 말랑한 찹쌀떡 몸 + 콩알 눈 + 볼터치. 표정 calm(보통) smug(놀림) sad(징징) wow(깜짝) ---- */
   function avatar(lv, mood) {
-    const eyes = (x1, x2, y, s) => {
-      s = s || 1;
-      if (mood === 'smug') return L(`M${x1 - 7} ${y + 2}Q${x1} ${y - 7} ${x1 + 7} ${y + 2}M${x2 - 7} ${y + 2}Q${x2} ${y - 7} ${x2 + 7} ${y + 2}`, INK, 3.4);
-      const r = mood === 'wow' ? 8 : 6;
-      let e = C(x1, y, r * s, INK) + C(x2, y, r * s, INK) + C(x1 + 2, y - 2, 2, '#fff') + C(x2 + 2, y - 2, 2, '#fff');
-      if (mood === 'sad') e = L(`M${x1 - 8} ${y - 8}L${x1 + 5} ${y - 13}M${x2 + 8} ${y - 8}L${x2 - 5} ${y - 13}`, INK, 3).replace(/M(\S+) (\S+)L(\S+) (\S+)M/, 'M$1 $2L$3 $4M') + e + P(`M${x1 - 3} ${y + 8}q-6 11 1 14q7-3 1-14Z`, '#5db4f0') + P(`M${x2 + 3} ${y + 8}q-6 11 1 14q7-3 1-14Z`, '#5db4f0');
-      return e;
-    };
-    const cheek = (a, b, y) => E(a, y, 8, 5, '#ff8f8f', 0, 'opacity=".65"') + E(b, y, 8, 5, '#ff8f8f', 0, 'opacity=".65"');
-    const mouth = (y) => mood === 'smug' ? P(`M48 ${y}Q60 ${y + 18} 72 ${y}Q60 ${y + 4} 48 ${y}Z`, '#c4323b', `stroke="${INK}" stroke-width="2"`) + E(60, y + 8, 5, 3, '#ff9aa2') : mood === 'sad' ? L(`M50 ${y + 8}Q55 ${y} 60 ${y + 5}T70 ${y + 8}`, INK, 3) : mood === 'wow' ? E(60, y + 5, 6, 8, '#7a1f28') : L(`M50 ${y}Q55 ${y + 8} 60 ${y}Q65 ${y + 8} 70 ${y}`, INK, 3);
-    let s = '';
-    if (lv === 1) s = L('M60 18Q52 4 44 10M60 18Q62 2 72 8', '#e08a1e', 5) + C(60, 64, 46, '#ffd84a') + E(14, 74, 9, 17, '#f6c02c', 18) + E(106, 74, 9, 17, '#f6c02c', -18) + eyes(42, 78, 56) + cheek(30, 90, 72) + P(mood === 'smug' ? 'M48 66Q60 58 72 66Q66 86 60 86Q54 86 48 66Z' : 'M49 68Q60 59 71 68Q60 80 49 68Z', '#f2801e', `stroke="${INK}" stroke-width="2"`) + (mood === 'smug' ? E(60, 77, 5, 4, '#c4323b') : L('M49 68H71', INK, 1.8));
-    if (lv === 2) s = C(26, 26, 15, '#7c6a5a') + C(94, 26, 15, '#7c6a5a') + C(26, 27, 8, '#e8c9a8') + C(94, 27, 8, '#e8c9a8') + E(60, 66, 50, 44, '#b79a7c') + E(37, 61, 20, 15, '#4a3a33', -24) + E(83, 61, 20, 15, '#4a3a33', 24) + C(41, 59, 10.5, '#fff') + C(79, 59, 10.5, '#fff') + eyes(41, 79, 59, .9) + E(60, 82, 19, 15, '#f3e2cc') + E(60, 74, 6, 4.4, INK) + mouth(83) + E(60, 24, 16, 8, '#3f9b46', -12) + L('M60 24L72 14', '#2b6b30', 3);
-    if (lv === 3) s = P('M14 6L48 34L18 58Z', '#ea7a2a') + P('M106 6L72 34L102 58Z', '#ea7a2a') + P('M20 18L38 34L23 46Z', '#53302a') + P('M100 18L82 34L97 46Z', '#53302a') + P('M10 56Q20 24 60 24T110 56Q104 84 60 112Q16 84 10 56Z', '#f08a35') + P('M10 58Q34 58 52 84Q56 74 60 74Q64 74 68 84Q86 58 110 58Q102 86 60 112Q18 86 10 58Z', '#fff6ea') + eyes(38, 82, 56) + L('M28 50L24 45M92 50L96 45', INK, 2.6) + E(60, 82, 6.5, 5, INK) + mouth(90) + cheek(28, 92, 72) + flower(90, 26, 11, RED);
-    if (lv === 4) s = C(24, 26, 16, '#ef9a2d') + C(96, 26, 16, '#ef9a2d') + C(24, 27, 8, '#fff1d8') + C(96, 27, 8, '#fff1d8') + E(60, 66, 50, 46, '#f6a83a') + L('M60 24V40M46 26L49 38M74 26L71 38M12 60L26 63M12 74L26 73M108 60L94 63M108 74L94 73', INK, 5) + E(48, 84, 15, 12, '#fff6ea') + E(72, 84, 15, 12, '#fff6ea') + eyes(39, 81, 58) + (mood === 'calm' || mood === 'smug' ? L('M28 46L48 48M92 46L72 48', INK, 5) : '') + E(60, 75, 8, 5.6, '#d2505c') + mouth(85) + L('M34 84L14 82M34 90L15 94M86 84L106 82M86 90L105 94', INK, 1.8);
-    return `<svg viewBox="0 0 120 116" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+    const O = '#5a4036', ln = `stroke="${O}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
+    const S = (d, f) => P(d, f, ln), B = (x, y, a, b, f, r) => E(x, y, a, b, f, r, ln);
+    const HEAD = 'M13 60C12 32 33 17 60 17S108 32 107 60C106 83 86 92 60 92S14 83 13 60Z';
+    const [skin, belly, pale] = [0, ['#fff0a3', '#fffbe0', '#fffbe0'], ['#dcc7ae', '#f8eee0', '#fbf4ea'], ['#ffc78f', '#fff4e6', '#fff6ea'], ['#ffd48c', '#fff4e0', '#fff8ec']][lv];
+    // 팔: 놀릴 땐 만세, 징징댈 땐 입가로, 깜짝이면 볼로
+    const arm = { calm: [[36, 101, 25], [84, 101, -25]], smug: [[24, 92, -52], [96, 92, 52]], sad: [[47, 95, 60], [73, 95, -60]], wow: [[33, 93, -20], [87, 93, 20]] }[mood];
+    const body = B(47, 113, 8, 4.5, skin) + B(73, 113, 8, 4.5, skin) + S('M36 88C31 104 36 114 60 114S89 104 84 88Z', skin) + E(60, 103, 14, 9, belly);
+    const arms = arm.map(q => B(q[0], q[1], 5.4, 8.6, skin, q[2])).join('');
+    const x1 = 39, x2 = 81, y = 61;
+    let eyes;
+    if (mood === 'smug') eyes = L(`M${x1 - 7} ${y + 2}Q${x1} ${y - 8} ${x1 + 7} ${y + 2}M${x2 - 7} ${y + 2}Q${x2} ${y - 8} ${x2 + 7} ${y + 2}`, O, 3.6);
+    else if (mood === 'wow') eyes = [x1, x2].map(x => C(x, y, 8.6, '#fff', ln) + C(x, y, 3, O)).join('');
+    else eyes = [x1, x2].map(x => E(x, y, 5.6, 6.8, '#38261f') + C(x + 1.9, y - 2.5, 2.3, '#fff') + C(x - 1.8, y + 2.8, 1.2, '#fff') + (mood === 'sad' ? E(x, y + 4.6, 4, 1.8, '#bfe6fb') : '')).join('');
+    const brow = mood === 'sad' ? L(`M${x1 - 6} ${y - 11}L${x1 + 5} ${y - 15}M${x2 + 6} ${y - 11}L${x2 - 5} ${y - 15}`, O, 2.8) : '';
+    const tears = mood === 'sad' ? [[x1 - 7, 1], [x2 + 7, -1]].map(q => P(`M${q[0]} ${y + 6}c${-6 * q[1]} 7 ${-6 * q[1]} 13 0 13s${5 * q[1]} -7 0 -13Z`, '#9bdcff', 'stroke="#5aa9d6" stroke-width="1.6"')).join('') : '';
+    const blush = [27, 93].map(x => E(x, 73, 8.5, 5.4, '#ff9fa6', 0, 'opacity=".75"') + L(`M${x - 4} 75l2-4M${x} 75l2-4M${x + 4} 75l2-4`, '#ec6f7c', 1.4)).join('');
+    const mouth = m => mood === 'smug' ? P(`M50 ${m - 2}Q60 ${m + 1} 70 ${m - 2}Q69 ${m + 12} 60 ${m + 12}T50 ${m - 2}Z`, '#d8555f', ln) + E(60, m + 8, 5, 3, '#ffabb0')
+      : mood === 'sad' ? L(`M51 ${m + 5}q3-5 6 0t6 0t6 0`, O, 3) : mood === 'wow' ? E(60, m + 4, 4.4, 5.6, '#d8555f', 0, ln) : L(`M52 ${m}q1 6 8 1q7 5 8-1`, O, 3);
+    const extra = mood === 'smug' ? TX(108, 24, 20, '♪', '#ffd76a') : mood === 'wow' ? L('M103 22l7-9M109 31l9-4M95 15l3-10', '#ffd76a', 3.4) : '';
+    let back = '', top = '', nose = '', m = 73;
+    if (lv === 1) {
+      top = S('M57 18C50 11 47 6 51 3C56 3 58 8 59 11C60 5 65 0 70 4C70 10 65 15 62 18Z', '#ffd45e');
+      nose = mood === 'smug' ? S('M50 68Q60 62 70 68Q67 82 60 82T50 68Z', '#f79a3e') + E(60, 76, 5, 3.4, '#d8555f') : mood === 'wow' ? S('M53 69Q60 63 67 69Q66 80 60 80T53 69Z', '#f79a3e') : S('M52 70Q60 63 68 70Q60 78 52 70Z', '#f79a3e') + L('M54 70.5H66', O, 1.6);
+    } else if (lv === 2) {
+      back = S('M82 108C104 114 116 98 110 84C106 78 98 82 98 88C98 96 92 98 84 98Z', '#b89a80') + L('M99 88l12-1M96 97l13 5', O, 4);
+      back += B(27, 24, 11, 11, '#a98a70') + B(93, 24, 11, 11, '#a98a70') + C(27, 25, 5, '#f3d9c4') + C(93, 25, 5, '#f3d9c4');
+      top = E(37, 62, 15.5, 12.5, '#a58672', -18) + E(83, 62, 15.5, 12.5, '#a58672', 18) + (mood === 'smug' ? '' : C(x1, y, 9.4, pale) + C(x2, y, 9.4, pale)) + E(60, 79, 17, 11, pale) + S('M60 19C50 14 51 5 62 3C72 4 73 13 60 19Z', '#8ccf7e') + L('M60 18L65 8', O, 1.6);
+      nose = E(60, 71, 4, 2.9, O); m = 77;
+    } else if (lv === 3) {
+      back = S('M80 108C100 118 120 104 116 84C114 74 104 72 101 80C100 92 94 98 82 98Z', skin) + S('M116 84C114 74 104 72 101 80C105 85 111 87 116 84Z', '#fff8ef');
+      back += S('M17 48C10 28 12 12 18 9C28 11 38 19 44 28Z', skin) + S('M103 48C110 28 108 12 102 9C92 11 82 19 76 28Z', skin) + P('M22 34C19 25 19 19 21 17C27 19 31 23 34 27Z', '#ffe1d3') + P('M98 34C101 25 101 19 99 17C93 19 89 23 86 27Z', '#ffe1d3');
+      top = P('M15 64C28 60 44 66 52 75Q56 70 60 70T68 75C76 66 92 60 105 64C103 83 85 90.5 60 90.5S17 83 15 64Z', pale) + (mood === 'calm' ? L(`M${x1 - 7} ${y - 4}l-4-3M${x2 + 7} ${y - 4}l4-3`, O, 2.4) : '') + flower(33, 25, 10, '#ff8fa3', '#fff3b8');
+      nose = E(60, 71, 3.4, 2.5, O); m = 76;
+    } else {
+      back = L('M84 104C102 110 112 100 108 86', O, 13) + L('M84 104C102 110 112 100 108 86', skin, 7) + L('M99 104l3 5M106 96l6 2', O, 3);
+      back += B(26, 25, 11, 11, skin) + B(94, 25, 11, 11, skin) + C(26, 26, 5, '#fff1dc') + C(94, 26, 5, '#fff1dc');
+      top = L('M60 20V31M50 21L52 29M70 21L68 29M16 55L24 57M15 64L23 64M104 55L96 57M105 64L97 64', '#c9803a', 4) + E(60, 79, 17, 11, pale);
+      if (!brow) top += E(x1 - 1, y - 14, 9, 4.2, '#fff', -8, `stroke="${O}" stroke-width="2"`) + E(x2 + 1, y - 14, 9, 4.2, '#fff', 8, `stroke="${O}" stroke-width="2"`);
+      nose = E(60, 71, 4.4, 3.1, '#e88088', 0, `stroke="${O}" stroke-width="1.6"`); m = 77;
+    }
+    const beard = lv === 4 ? S('M50 91Q53 104 60 106Q67 104 70 91Q60 94 50 91Z', '#fff') : '';
+    return `<svg viewBox="0 -2 124 122" xmlns="http://www.w3.org/2000/svg">${back}${body}${S(HEAD, skin)}${top}${blush}${eyes}${brow}${lv === 1 ? nose : nose + mouth(m)}${tears}${beard}${arms}${extra}</svg>`;
   }
   g.Cards = { face: Array.from({ length: 48 }, (_, i) => face(i)), back, avatar };
 })(window);
