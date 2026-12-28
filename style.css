@@ -14,13 +14,18 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 #menu{overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;background:var(--felt);padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
 #menu h1{font-size:clamp(44px,13vmin,84px);font-weight:900;line-height:1;color:var(--cream);letter-spacing:.04em}
 #menu h2{font-size:22px;font-weight:800}
-#wallet{font-size:20px;font-weight:700;color:#ffe3a0;text-align:center}
+#purse{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px}
+#purse button{min-height:46px;padding:6px 16px}
+#wallet{font-size:20px;font-weight:700;color:#ffe3a0}
+#sheet .col{display:flex;flex-direction:column;gap:10px}
+#sheet .col button{font-size:24px;min-height:62px}
 #menu .big{width:min(100%,560px);font-size:24px;min-height:64px}
 #levels{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,560px)}
 #levels button{background:var(--cream);color:var(--ink);padding:10px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:18px}
 #levels svg{width:min(24vw,104px,15vh);height:auto;display:block}
 #levels b{font-size:24px;font-weight:900}
 #levels span{font-size:16px;font-weight:700;color:#5b4d45}
+#levels em{font-style:normal;font-size:16px;font-weight:900;color:var(--red)}
 .row{display:flex;gap:12px;width:min(100%,560px)}
 .row button{flex:1}
 @media (orientation:landscape) and (max-height:560px){#levels{grid-template-columns:repeat(4,1fr);width:min(100%,820px)}#menu{gap:8px}#menu h1{font-size:36px}}

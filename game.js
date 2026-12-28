@@ -1,7 +1,8 @@
 /* 화면과 진행. 규칙은 engine.js, 그림은 cards.js, 소리는 sound.js. 0 = 나, 1 = 상대 */
 (function () {
   'use strict';
-  const E = Engine, $ = id => document.getElementById(id), KEY = 'gostop1', UNIT = 100, SEED = 30000;
+  const E = Engine, $ = id => document.getElementById(id), KEY = 'gostop1', SEED = 30000;
+  const UNIT = [0, 100, 200, 500, 1000], POT = UNIT.map(u => u * 300); // 난이도별 1점 금액, 상대 밑천(300점어치)
   const WHO = [null,
     { name: '삐약이', tag: '초보', desc: '실수투성이' },
     { name: '너굴이', tag: '중수', desc: '욕심쟁이' },
@@ -60,8 +61,9 @@
   }];
 
   /* ---------- 저장 ---------- */
-  let D = { me: SEED, opp: [0, SEED, SEED, SEED, SEED], rec: [0, [0, 0], [0, 0], [0, 0], [0, 0]], set: { sfx: 1, talk: 1, sp: 1 }, carry: 1, starter: 0, lv: 1, game: null };
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.opp) D = Object.assign(D, o); } catch (e) { /* 처음이거나 저장이 막힌 폰 */ }
+  let D = { me: SEED, opp: POT.slice(), rec: [0, [0, 0], [0, 0], [0, 0], [0, 0]], set: { sfx: 1, talk: 1, sp: 1 }, carry: 1, starter: 0, lv: 1, game: null };
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.opp) { D = Object.assign(D, o); if (!o.v) D.opp = D.opp.map((x, i) => x + Math.max(0, POT[i] - SEED)); } } catch (e) { /* 처음이거나 저장이 막힌 폰 */ }
+  D.v = 2; // 1: 점당 금액이 모두 100원이던 때의 저장
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* 저장 못 해도 놀이는 된다 */ } };
   const won = n => n.toLocaleString('ko-KR') + '원';
   const rnd = a => a[Math.floor(Math.random() * a.length)];
@@ -287,7 +289,7 @@
           let go;
           if (p === 0) {
             const r = E.settle(S, 0); let a;
-            do { a = await ask(`<h2>${E.score(S.caps[0]).total}점 났어요!</h2><p>지금 멈추면 <b>${r.points}점, ${won(Math.min(r.points * UNIT, D.opp[lv]))}</b>을 따요.<br>고를 했다가 상대가 먼저 나면 두 배로 잃어요.</p>` + btns([['g', '고!', 'red'], ['s', '스톱', 'blue']])); chk(g); } while (!a);
+            do { a = await ask(`<h2>${E.score(S.caps[0]).total}점 났어요!</h2><p>지금 멈추면 <b>${r.points}점, ${won(Math.min(r.points * UNIT[lv], D.opp[lv]))}</b>을 따요.<br>고를 했다가 상대가 먼저 나면 두 배로 잃어요.</p>` + btns([['g', '고!', 'red'], ['s', '스톱', 'blue']])); chk(g); } while (!a);
             go = a === 'g';
           } else { await wait(500); chk(g); go = E.ai.go(S, lv, null, 400); }
           E.goStop(S, go); if (S.phase !== 'over') D.game = S; save();
@@ -305,10 +307,10 @@
   async function finish(g) {
     const r = S.res, w = r.w; let money = 0, extra = '';
     if (w >= 0) {
-      money = Math.min(r.points * UNIT, w ? D.me : D.opp[lv]);
+      money = Math.min(r.points * UNIT[lv], w ? D.me : D.opp[lv]);
       D.me += w ? -money : money; D.opp[lv] += w ? money : -money; D.rec[lv][w]++; D.starter = w; D.carry = 1;
-      if (D.me < UNIT) { D.me = SEED; extra = `<p>주머니가 비어서 용돈 ${won(SEED)}을 새로 받았어요!</p>`; }
-      if (D.opp[lv] < UNIT) { D.opp[lv] = SEED; extra = `<p>${WHO[lv].name} 돈을 몽땅 땄어요! 대단해요!</p>`; }
+      if (D.me < 100) extra = '<p>주머니가 비었어요. 돈은 마음껏 다시 채울 수 있어요!</p>';
+      if (D.opp[lv] < 100) { D.opp[lv] = POT[lv]; extra = `<p>${WHO[lv].name} 돈을 몽땅 땄어요! 대단해요!</p>`; }
     } else D.carry = Math.min(8, D.carry * 2);
     D.game = null; save(); bars();
     Sound.play(w === 0 ? 'win' : w === 1 ? 'lose' : 'stop'); if (w === 0) setTimeout(() => Sound.play('coin'), 1200);
@@ -316,8 +318,17 @@
     await wait(2300); chk(g);
     const rows = w < 0 ? '' : '<table>' + r.parts.map(x => `<tr><td>${x[0]}</td><td>${x[1]}점</td></tr>`).join('') + (r.goAdd ? `<tr><td>${r.goAdd}고</td><td>+${r.goAdd}점</td></tr>` : '') + r.mul.map(x => `<tr><td>${x[0]}</td><td>×${x[1]}</td></tr>`).join('') + '</table>';
     const a = await ask(`<div class="svg">${Cards.avatar(lv, w === 0 ? 'sad' : w === 1 ? 'smug' : 'wow')}</div><h2>${w === 0 ? '이겼어요!' : w === 1 ? WHO[lv].name + ' 승리' : '나가리! 다음 판은 ' + D.carry + '배'}</h2>${rows}${w < 0 ? '' : `<div class="total ${w ? 'lost' : ''}">${r.points}점, ${w ? '-' : '+'}${won(money)}</div>`}${extra}` + btns([['m', '처음으로', ''], ['a', '한 판 더!', 'red']]), true);
-    chk(g); if (a === 'a') start(lv); else menu();
+    chk(g); if (a === 'a') { if (D.me < 100) { await fill(); chk(g); } start(lv); } else menu();
   }
+
+  /* 돈 채우기: 언제든, 몇 번이든. 빈털터리일 때는 채워야 칠 수 있으니 닫기 단추가 없다 */
+  async function fill() {
+    const empty = D.me < 100;
+    const a = await ask(`<h2>얼마나 채울까요?</h2><p>지금 ${won(D.me)} 있어요. 마음껏 채우세요!</p><div class="col">${[[30000, '3만 원'], [100000, '10만 원'], [1000000, '100만 원']].map(x => `<button data-v="${x[0]}" class="gold">${x[1]}</button>`).join('')}${empty ? '' : '<button data-v="">닫기</button>'}</div>`, true);
+    if (!a) return;
+    D.me += +a; save(); Sound.play('coin'); $('wallet').textContent = '내 돈 ' + won(D.me);
+  }
+  $('fill').onclick = () => { Sound.init(); fill(); };
 
   /* ---------- 화면 전환 ---------- */
   function start(level, resume) {
@@ -339,10 +350,11 @@
   function menu() {
     gen++; tap = null; clearTimeout(idle); Sound.hush(); $('modal').hidden = true; $('game').hidden = true; $('menu').hidden = false;
     $('wallet').textContent = '내 돈 ' + won(D.me); $('resume').hidden = !D.game;
-    $('levels').innerHTML = [1, 2, 3, 4].map(i => `<button data-l="${i}">${Cards.avatar(i, 'calm')}<b>${WHO[i].tag}</b><span>${WHO[i].name}, ${D.rec[i][0] + D.rec[i][1] ? D.rec[i][0] + '승 ' + D.rec[i][1] + '패' : WHO[i].desc}</span></button>`).join('');
+    $('levels').innerHTML = [1, 2, 3, 4].map(i => `<button data-l="${i}">${Cards.avatar(i, 'calm')}<b>${WHO[i].tag}</b><span>${WHO[i].name}, ${D.rec[i][0] + D.rec[i][1] ? D.rec[i][0] + '승 ' + D.rec[i][1] + '패' : WHO[i].desc}</span><em>1점 ${won(UNIT[i])}</em></button>`).join('');
   }
-  $('levels').onclick = e => { const b = e.target.closest('[data-l]'); if (b) start(+b.dataset.l); };
-  $('resume').onclick = () => start(D.lv, true);
+  $('levels').onclick = e => { const b = e.target.closest('[data-l]'); if (b) enter(+b.dataset.l); };
+  async function enter(l, resume) { Sound.init(); if (D.me < 100) await fill(); start(l, resume); }
+  $('resume').onclick = () => enter(D.lv, true);
   $('quit').onclick = async () => { // 물음이 열려 있을 땐 창이 덮고 있어 눌리지 않는다
     const a = await ask('<h2>잠깐 쉴까요?</h2><p>하던 판은 그대로 남아 있어요.</p>' + btns([['m', '처음으로', ''], ['s', '소리·속도', ''], ['', '계속하기', 'red']]));
     if (a === 'm') menu(); else if (a === 's') settings();
@@ -365,7 +377,7 @@
     <h3>상대 피 가져오기</h3><p>쪽, 따닥, 싹쓸이, 폭탄, 뻑 가져가기는 한 장, 자기가 싼 뻑을 먹으면 두 장. 마지막 패에서는 쪽·따닥·싹쓸이로 피를 못 가져와요.</p>
     <h3>두 배씩</h3><p>피박(진 쪽 피 7장 이하), 광박(진 쪽 광 없음), 고박(고 했다가 짐), 멍따(열끗 7장), 흔들기, 폭탄, 나가리 다음 판<br>1고 +1점, 2고 +2점, 3고부터는 두 배씩 커져요</p>
     <h3>바로 이기기</h3><p>같은 달 넉 장을 받으면 총통 10점, 세 번 싸면 7점</p>
-    <p>돈은 모두 가짜이고 1점에 100원입니다.</p></div>` + btns([['', '알겠어요', 'gold']]), true);
+    <p>1점에 초보 100원, 중수 200원, 고수 500원, 초고수 1,000원입니다. 첫 화면의 돈 채우기로 언제든 채울 수 있어요.</p></div>` + btns([['', '알겠어요', 'gold']]), true);
 
   /* 게임 중 화면이 꺼지지 않게, 돌아오면 소리도 되살리기 */
   let lock = null;
