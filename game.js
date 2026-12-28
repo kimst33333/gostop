@@ -324,7 +324,7 @@
       money = Math.min(r.points * S.unit, w ? D.me : D.opp[lv]);
       D.me += w ? -money : money; D.opp[lv] += w ? money : -money; D.rec[lv][w]++; D.starter = w; D.carry = 1;
       if (D.me < 100) extra = '<p>주머니가 비었어요. 돈은 마음껏 다시 채울 수 있어요!</p>';
-      if (D.opp[lv] < 100) { extra = `<p>${WHO[lv].name} 돈을 몽땅 땄어요! 대단해요!</p>`; D.unit[lv] = 0; }
+      if (D.opp[lv] < 100) { extra = `<p>${WHO[lv].name} 돈을 몽땅 땄어요! 다시 채워 온대요.</p>`; }
       if (w === 0 && (extra || D.me >= D.base * 2)) { const u = unitOf(lv); D.base = Math.max(D.base, D.me); if (unitOf(lv) > u) extra += `<p>판이 커져요! 이제 1점에 ${won(unitOf(lv))}</p>`; }
     } else D.carry = Math.min(8, D.carry * 2);
     D.game = null; save(); bars();
@@ -352,7 +352,7 @@
   /* ---------- 화면 전환 ---------- */
   function start(level, resume) {
     const g = ++gen; Sound.init(); Sound.hush(); tap = null; lv = D.lv = level; Sound.load(lv); lastSay = 0; $('modal').hidden = true; $('bubble').hidden = true; $('fx').innerHTML = '';
-    if (resume && D.game) S = D.game; else { S = E.fresh(D.starter, D.carry); D.game = S.phase === 'over' ? null : S; S.unit = unitOf(lv); if (D.unit[lv] !== S.unit) { D.unit[lv] = S.unit; D.opp[lv] = potOf(lv); } }
+    if (resume && D.game) S = D.game; else { S = E.fresh(D.starter, D.carry); D.game = S.phase === 'over' ? null : S; S.unit = unitOf(lv); if (D.opp[lv] < 100) D.opp[lv] += potOf(lv); /* 바닥났을 때만 채운다. 따 놓은 돈은 금액이 바뀌어도 그대로 */ }
     save(); $('menu').hidden = true; $('game').hidden = false; orient(); document.documentElement.style.setProperty('--sp', D.set.sp);
     $('oppName').textContent = WHO[lv].name; measure();
     const full = viewOf(S);

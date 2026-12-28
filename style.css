@@ -178,3 +178,5 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.tag .done{animation:none}}
 .credit{font-size:13px;opacity:.75}
 .credit a{color:inherit}
+.wide .mid #sheet,.wide.mid #sheet{max-height:100%}
+.wide #sheet .res p{line-height:1.18}.wide #sheet .total{line-height:1.1}.wide #sheet td{line-height:1.3}
