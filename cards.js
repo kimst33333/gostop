@@ -123,9 +123,17 @@
     pleaf(24, 120, 22, -8) + pleaf(76, 122, 22, 8) + pleaf(50, 134, 20) + G(56, 60, 1, phoenix), P('M4 104H96V148H4Z', YEL) + paul, paul, pspike(34, 60, 38) + pspike(66, 66, 46) + pleaf(50, 86, 27) + pleaf(24, 122, 22, -10) + pleaf(76, 122, 22, 10),
     willow(10, 6, 84, -3) + willow(92, 6, 62, 3) + P('M4 132Q30 118 52 134T96 130V148H4Z', '#7aa7c9') + L('M10 140Q30 130 48 142', '#fff', 1.6) + G(36, 84, .92, man) + G(82, 126, .9, frog), wil + G(54, 106, .95, swallow), wil + ribbon(RED, '', 50), P('M4 4H96V148H4Z', RED) + P('M16 148V52H84V148H68V72H32V148Z', INK) + P('M8 42Q50 24 92 42L88 56Q50 40 12 56Z', INK) + C(50, 102, 15, YEL, `stroke="${INK}" stroke-width="3"`) + L('M50 87V117M37 94L63 110M63 94L37 110', RED, 2.4) + P('M78 4L58 26H68L56 40L84 20H73L88 4Z', YEL, `stroke="${INK}" stroke-width="1"`)
   ];
-  const KIND = 'GTPPYTPPGTPPYTPPYTPPYTPPYTPPGYPPYTPPYTPPGDPPGYTD';
+  const KIND = 'GTPPYTPPGTPPYTPPYTPPYTPPYTPPGYPPYTPPYTPPGDPPGYTDDZ';
   const svg = b => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 152" width="200" height="304">${b}</svg>`);
+  const label = t => `<rect x="22" y="117" width="56" height="27" rx="8" fill="${INK}" stroke="#fff" stroke-width="2"/>` + TX(50, 138, 21, t, '#fff');
+  function extra(c) { // 48·49 조커(보너스 피), 50·51 폭탄 뒤에 받는 '뒤집기만' 패
+    const frame = f => `<rect width="100" height="152" rx="8" fill="${RED}"/><rect x="4" y="4" width="92" height="144" rx="4" fill="${f}"/>`;
+    if (c >= 50) return svg(frame('#ffd23f') + ring(12, a => P(`M50 70L${pol(50, 70, 90, a).map(n)}L${pol(50, 70, 90, a + 14).map(n)}Z`, '#ff9d2e')).replace(/^/, '<g clip-path="inset(4px)">') + '</g>' + L('M64 44Q74 28 84 36', INK, 4) + ring(6, a => { const [x, y] = pol(85, 36, 9, a); return L(`M85 36L${n(x)} ${n(y)}`, RED, 3); }) + C(50, 76, 33, INK) + E(38, 60, 8, 5, 'rgba(255,255,255,.45)', -35) + C(40, 76, 5, '#fff') + C(60, 76, 5, '#fff') + L('M42 90Q50 98 58 90', '#fff', 4) + E(32, 87, 5, 3, '#ff8f9a') + E(68, 87, 5, 3, '#ff8f9a') + label('폭탄'));
+    const two = c === 48;
+    return svg(frame(two ? '#cfeaff' : '#ffd9e4') + ring(5, a => { const [x, y] = pol(50, 66, 42, a - 90); return flower(x, y, 9, two ? '#7dbbe8' : '#ff9fb8', '#fff3b8'); }) + avatar(two ? 1 : 3, 'smug').replace('<svg ', '<svg x="8" y="20" width="86" height="86" ') + TX(50, 21, 15, '보너스', two ? '#2449a6' : RED) + label(two ? '2피' : '3피'));
+  }
   function face(c) {
+    if (c >= 48) return extra(c);
     const m = (c >> 2) + 1, k = KIND[c];
     let s = `<defs><clipPath id="q"><rect x="4" y="4" width="92" height="144" rx="4"/></clipPath></defs><rect width="100" height="152" rx="8" fill="${RED}"/><rect x="4" y="4" width="92" height="144" rx="4" fill="${CREAM}"/><g clip-path="url(#q)">${ART[c]}</g>`;
     s += `<rect x="4" y="4" width="${m > 9 ? 29 : 22}" height="23" rx="4" fill="${CREAM}" stroke="${INK}" stroke-width="1.3"/>` + TX(m > 9 ? 18.5 : 15, 22, 19, m, INK);
@@ -180,5 +188,5 @@
     const beard = lv === 4 ? S('M50 91Q53 104 60 106Q67 104 70 91Q60 94 50 91Z', '#fff') : '';
     return `<svg viewBox="0 -2 124 122" xmlns="http://www.w3.org/2000/svg">${back}${body}${S(HEAD, skin)}${top}${blush}${eyes}${brow}${lv === 1 ? nose : nose + mouth(m)}${tears}${beard}${arms}${extra}</svg>`;
   }
-  g.Cards = { face: Array.from({ length: 48 }, (_, i) => face(i)), back, avatar };
+  g.Cards = { face: Array.from({ length: 52 }, (_, i) => face(i)), back, avatar };
 })(window);

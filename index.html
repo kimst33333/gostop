@@ -26,24 +26,25 @@
 
 <main id="game" class="screen" hidden>
   <div id="board">
+    <div id="felt"></div>
+    <div id="capO" class="tray"></div>
+    <div id="capM" class="tray"></div>
+    <div id="handBg" class="tray"></div>
+    <div id="oppS" class="score"><b id="oppScore">0</b>점</div>
+    <div id="myS" class="score"><b id="myScore">0</b>점</div>
     <div id="opp" class="bar">
       <div id="face"></div>
-      <div class="who"><b id="oppName"></b><span id="oppMoney"></span></div>
-      <div class="score"><b id="oppScore">0</b>점<i id="oppGo"></i></div>
+      <div class="who"><b id="oppName"></b><span id="oppMoney"></span><i id="oppStat"></i></div>
     </div>
-    <div id="capO" class="tray"></div>
-    <div id="felt"></div>
-    <div id="capM" class="tray"></div>
+    <div id="mis"></div>
     <div id="me" class="bar">
-      <div class="score"><b id="myScore">0</b>점<i id="myGo"></i></div>
-      <div class="who"><b>나</b><span id="myMoney"></span></div>
-      <button id="passBtn" hidden></button>
-      <button id="quit" aria-label="처음 화면으로">☰</button>
+      <div class="who"><b>나</b><span id="myMoney"></span><i id="myStat"></i></div>
+      <div id="turn"></div>
+      <button id="quit" aria-label="나가기와 설정">☰</button>
     </div>
     <div id="cards"></div>
     <div id="bubble" hidden></div>
     <div id="fx"></div>
-    <div id="turn"></div>
   </div>
 </main>
 
