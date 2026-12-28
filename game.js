@@ -2,18 +2,22 @@
 (function () {
   'use strict';
   const E = Engine, $ = id => document.getElementById(id), KEY = 'gostop1', SEED = 30000;
-  const UNIT = [0, 100, 200, 500, 1000], POT = UNIT.map(u => u * 300); // 난이도별 1점 금액, 상대 밑천(300점어치)
+  /* 1점 금액: 밑천(D.base)을 이만큼의 점수로 나눈 값. 한 판 지면 보통 40점, 크게 지면 75~140점이라 두세 판이면 바닥난다.
+     밑천은 돈을 채우거나 두 배로 불거나 상대를 거덜 낼 때만 바뀐다(잃는 동안 금액이 같이 줄면 영영 0이 안 된다) */
+  const LIFE = [0, 120, 100, 80, 60], NICE = [1, 1.2, 1.5, 1.8, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10];
+  const unitOf = l => { const v = Math.max(100, D.base / LIFE[l]), p = 10 ** Math.floor(Math.log10(v)); return Math.round(p * NICE.reduce((a, b) => Math.abs(b - v / p) <= Math.abs(a - v / p) ? b : a)); };
+  const potOf = l => unitOf(l) * 150;
   const WHO = [null,
     { name: '삐약이', tag: '초보', desc: '실수투성이' },
     { name: '너굴이', tag: '중수', desc: '욕심쟁이' },
     { name: '여우댁', tag: '고수', desc: '눈치 백 단' },
     { name: '호선생', tag: '초고수', desc: '패를 다 외움' }];
   /* ---------- 저장 ---------- */
-  let D = { me: SEED, opp: POT.slice(), rec: [0, [0, 0], [0, 0], [0, 0], [0, 0]], set: { sfx: 1, talk: 1, sp: 1, ori: 1 }, carry: 1, starter: 0, lv: 1, game: null };
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.opp) { D = Object.assign(D, o); if (!o.v) D.opp = D.opp.map((x, i) => x + Math.max(0, POT[i] - SEED)); } } catch (e) { /* 처음이거나 저장이 막힌 폰 */ }
+  let D = { me: SEED, base: SEED, unit: [0, 0, 0, 0, 0], opp: [0, 0, 0, 0, 0], rec: [0, [0, 0], [0, 0], [0, 0], [0, 0]], set: { sfx: 1, talk: 1, sp: 1, ori: 1 }, carry: 1, starter: 0, lv: 1, game: null };
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.opp) { D = Object.assign(D, o); if (!o.base) D.base = Math.max(D.me, 10000); } } catch (e) { /* 처음이거나 저장이 막힌 폰 */ }
   if (D.set.ori === undefined) D.set.ori = 1;
   if (D.game && D.game.v !== 3) D.game = null; // 조커·미션이 없던 때의 판
-  D.v = 2; // 1: 점당 금액이 모두 100원이던 때의 저장
+  if (D.game && !D.game.unit) D.game.unit = unitOf(D.lv);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* 저장 못 해도 놀이는 된다 */ } };
   const won = n => { const m = Math.floor(n / 10000), k = n % 10000; return (m ? m.toLocaleString('ko-KR') + '만' + (k ? ' ' : '') : '') + (k || !m ? k.toLocaleString('ko-KR') : '') + '원'; };
   const rnd = a => a[Math.floor(Math.random() * a.length)];
@@ -122,7 +126,7 @@
     else if (m.k === 'cards') h = `<div class="mc">${m.cards.map(c => `<img alt="${E.mon(c) + 1}월 ${NAMES[E.KIND[c]]}" class="${own(c)}" src="${Cards.face[c]}">`).join('')}</div><span>한 장마다 +1배</span>`;
     else if (m.k === 'race') h = `<b>${RACE[m.g]} ${m.n}장 <em>×${m.x}</em></b><span>${m.by < 0 ? '먼저 모으면 성공!' : m.by ? '상대가 성공했어요' : '내가 성공했어요!'}</span>`;
     else h = `<b>콤보 <em>×${E.misMul(S, 0)}</em></b><span>둘 다 맞으면 +1배<br>상대 ×${E.misMul(S, 1)}</span>`;
-    $('mis').innerHTML = `<div class="in ${m && m.k === 'race' && m.by === 0 ? 'done' : ''}"><i>미션${S.carry > 1 ? ' · 이번 판 ' + S.carry + '배' : ''}</i>${h}<i>1점 ${won(UNIT[lv])}</i></div>`;
+    $('mis').innerHTML = `<div class="in ${m && m.k === 'race' && m.by === 0 ? 'done' : ''}"><i>미션${S.carry > 1 ? ' · 이번 판 ' + S.carry + '배' : ''}</i>${h}<i>1점 ${won(S.unit)}</i></div>`;
   }
 
   /* ---------- 도우미 ---------- */
@@ -273,7 +277,7 @@
           let go;
           if (p === 0) {
             const r = E.settle(S, 0); let a;
-            do { a = await ask(`<h2>${E.score(S.caps[0]).total}점 났어요!</h2><p>지금 멈추면 <b>${r.points}점, ${won(Math.min(r.points * UNIT[lv], D.opp[lv]))}</b>을 따요.<br>고를 했다가 상대가 먼저 나면 두 배로 잃어요.</p>` + btns([['g', '고!', 'red'], ['s', '스톱', 'blue']])); chk(g); } while (!a);
+            do { a = await ask(`<h2>${E.score(S.caps[0]).total}점 났어요!</h2><p>지금 멈추면 <b>${r.points}점, ${won(Math.min(r.points * S.unit, D.opp[lv]))}</b>을 따요.<br>고를 했다가 상대가 먼저 나면 두 배로 잃어요.</p>` + btns([['g', '고!', 'red'], ['s', '스톱', 'blue']])); chk(g); } while (!a);
             go = a === 'g';
           } else { await wait(500); chk(g); go = E.ai.go(S, lv, null, 400); }
           E.goStop(S, go); if (S.phase !== 'over') D.game = S; save();
@@ -289,12 +293,13 @@
     } catch (e) { if (e !== STOP) throw e; }
   }
   async function finish(g) {
-    const r = S.res, w = r.w; let money = 0, extra = '';
+    const r = S.res, w = r.w, base0 = D.base; let money = 0, extra = '';
     if (w >= 0) {
-      money = Math.min(r.points * UNIT[lv], w ? D.me : D.opp[lv]);
+      money = Math.min(r.points * S.unit, w ? D.me : D.opp[lv]);
       D.me += w ? -money : money; D.opp[lv] += w ? money : -money; D.rec[lv][w]++; D.starter = w; D.carry = 1;
       if (D.me < 100) extra = '<p>주머니가 비었어요. 돈은 마음껏 다시 채울 수 있어요!</p>';
-      if (D.opp[lv] < 100) { D.opp[lv] = POT[lv]; extra = `<p>${WHO[lv].name} 돈을 몽땅 땄어요! 대단해요!</p>`; }
+      if (D.opp[lv] < 100) { extra = `<p>${WHO[lv].name} 돈을 몽땅 땄어요! 대단해요!</p>`; D.unit[lv] = 0; }
+      if (w === 0 && (extra || D.me >= D.base * 2)) { const u = unitOf(lv); D.base = Math.max(D.base, D.me); if (unitOf(lv) > u) extra += `<p>판이 커져요! 이제 1점에 ${won(unitOf(lv))}</p>`; }
     } else D.carry = Math.min(8, D.carry * 2);
     D.game = null; save(); bars();
     Sound.play(w === 0 ? 'win' : w === 1 ? 'lose' : 'stop'); if (w === 0) setTimeout(() => Sound.play('coin'), 1200);
@@ -302,10 +307,10 @@
     await wait(2300); chk(g);
     const rows = w < 0 ? '' : '<table>' + r.parts.map(x => `<tr><td>${x[0]}</td><td>${x[1]}점</td></tr>`).join('') + (r.goAdd ? `<tr><td>${r.goAdd}고</td><td>+${r.goAdd}점</td></tr>` : '') + r.mul.map(x => `<tr><td>${x[0]}</td><td>×${x[1]}</td></tr>`).join('') + '</table>';
     // 밀기: 이번 돈을 안 받는 대신 다음 판을 2배·4배로
-    const push = w === 0 && D.opp[lv] >= money && !extra ? [2, 4].filter(k => S.carry * k <= 8 && (k === 2 || r.points >= 14)) : [], mul = r.mul.reduce((q, x) => q * x[1], 1);
+    const push = w === 0 && D.opp[lv] >= 100 ? [2, 4].filter(k => S.carry * k <= 8 && (k === 2 || r.points >= 14)) : [], mul = r.mul.reduce((q, x) => q * x[1], 1);
     const a = await ask(`<div class="res"><div><div class="svg">${Cards.avatar(lv, w === 0 ? 'sad' : w === 1 ? 'smug' : 'wow')}</div><h2>${w === 0 ? '이겼어요!' : w === 1 ? WHO[lv].name + ' 승리' : '나가리! 다음 판은 ' + D.carry + '배'}</h2></div>${w < 0 ? '' : `<div>${rows}<div class="total ${w ? 'lost' : ''}">${w ? '-' : '+'}${won(money)}</div><p>${mul > 1 ? `${r.points / mul}점 × ${mul}배 = ` : ''}${r.points}점</p>${extra}</div>`}</div>${push.length ? '<p class="tip">밀면 이번 돈을 안 받고, 다음 판이 커져요</p>' : ''}` + btns([['m', '처음으로', ''], ...push.map(k => ['p' + k, k + '배 밀기', 'gold']), ['a', w === 0 ? '받고 한 판 더' : '한 판 더!', 'red']]), true);
     chk(g);
-    if (a[0] === 'p') { D.me -= money; D.opp[lv] += money; D.carry = Math.min(8, S.carry * +a[1]); save(); }
+    if (a[0] === 'p') { D.me -= money; D.opp[lv] += money; D.base = base0; D.carry = Math.min(8, S.carry * +a[1]); save(); }
     if (a !== 'm') { if (D.me < 100) { await fill(); chk(g); } start(lv); } else menu();
   }
 
@@ -314,14 +319,14 @@
     const empty = D.me < 100;
     const a = await ask(`<h2>얼마나 채울까요?</h2><p>지금 ${won(D.me)} 있어요. 마음껏 채우세요!</p><div class="col">${[[30000, '3만 원'], [100000, '10만 원'], [1000000, '100만 원']].map(x => `<button data-v="${x[0]}" class="gold">${x[1]}</button>`).join('')}${empty ? '' : '<button data-v="">닫기</button>'}</div>`, true);
     if (!a) return;
-    D.me += +a; save(); Sound.play('coin'); $('wallet').textContent = '내 돈 ' + won(D.me);
+    D.me += +a; D.base = D.me; save(); Sound.play('coin'); if ($('game').hidden) menu();
   }
   $('fill').onclick = () => { Sound.init(); fill(); };
 
   /* ---------- 화면 전환 ---------- */
   function start(level, resume) {
     const g = ++gen; Sound.init(); Sound.hush(); tap = null; lv = D.lv = level; Sound.load(lv); lastSay = 0; $('modal').hidden = true; $('bubble').hidden = true; $('fx').innerHTML = '';
-    if (resume && D.game) S = D.game; else { S = E.fresh(D.starter, D.carry); D.game = S.phase === 'over' ? null : S; }
+    if (resume && D.game) S = D.game; else { S = E.fresh(D.starter, D.carry); D.game = S.phase === 'over' ? null : S; S.unit = unitOf(lv); if (D.unit[lv] !== S.unit) { D.unit[lv] = S.unit; D.opp[lv] = potOf(lv); } }
     save(); $('menu').hidden = true; $('game').hidden = false; orient(); document.documentElement.style.setProperty('--sp', D.set.sp);
     $('oppName').textContent = WHO[lv].name; measure();
     const full = viewOf(S);
@@ -349,7 +354,7 @@
   function menu() {
     gen++; tap = null; clearTimeout(idle); Sound.hush(); $('modal').hidden = true; $('game').hidden = true; $('menu').hidden = false; orient();
     $('wallet').textContent = '내 돈 ' + won(D.me); $('resume').hidden = !D.game;
-    $('levels').innerHTML = [1, 2, 3, 4].map(i => `<button data-l="${i}">${Cards.avatar(i, 'calm')}<b>${WHO[i].tag}</b><span>${WHO[i].name}, ${D.rec[i][0] + D.rec[i][1] ? D.rec[i][0] + '승 ' + D.rec[i][1] + '패' : WHO[i].desc}</span><em>1점 ${won(UNIT[i])}</em></button>`).join('');
+    $('levels').innerHTML = [1, 2, 3, 4].map(i => `<button data-l="${i}">${Cards.avatar(i, 'calm')}<b>${WHO[i].tag}</b><span>${WHO[i].name}, ${D.rec[i][0] + D.rec[i][1] ? D.rec[i][0] + '승 ' + D.rec[i][1] + '패' : WHO[i].desc}</span><em>1점 ${won(unitOf(i))}</em></button>`).join('');
   }
   $('levels').onclick = e => { const b = e.target.closest('[data-l]'); if (b) enter(+b.dataset.l); };
   async function enter(l, resume) { Sound.init(); goFull(); if (D.me < 100) await fill(); start(l, resume); }
@@ -381,7 +386,7 @@
     <h3>상대 피 가져오기</h3><p>쪽, 따닥, 싹쓸이, 폭탄, 뻑 가져가기는 한 장, 자기가 싼 뻑을 먹으면 두 장. 마지막 패에서는 쪽·따닥·싹쓸이로 피를 못 가져와요.</p>
     <h3>두 배씩</h3><p>피박(진 쪽 피 7장 이하), 광박(진 쪽 광 없음), 고박(고 했다가 짐), 멍따(열끗 7장), 흔들기, 폭탄, 나가리 다음 판<br>1고 +1점, 2고 +2점, 3고부터는 두 배씩 커져요</p>
     <h3>바로 이기기</h3><p>같은 달 넉 장을 받으면 총통 10점, 세 번 싸면 7점</p>
-    <p>1점에 초보 100원, 중수 200원, 고수 500원, 초고수 1,000원입니다. 첫 화면의 돈 채우기로 언제든 채울 수 있어요.</p></div>` + btns([['', '알겠어요', 'gold']]), true);
+    <p>1점 금액은 가진 돈에 맞춰 정해지고, 센 상대일수록 커요. 크게 지면 두세 판에 바닥나니 조심하세요! 돈은 첫 화면의 돈 채우기로 언제든 채울 수 있어요.</p></div>` + btns([['', '알겠어요', 'gold']]), true);
 
   /* 게임 중 화면이 꺼지지 않게, 돌아오면 소리도 되살리기 */
   let lock = null;
@@ -391,5 +396,5 @@
   new ResizeObserver(() => { if (!$('game').hidden) { const old = Z && Z.grid.cols; measure(); if (V && old !== Z.grid.cols) V.slot = {}; layout(); } }).observe($('board'));
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { /* 없어도 놀이는 된다 */ });
   apply(); menu();
-  if (location.hostname === 'localhost') window.__t = { get S() { return S; }, get V() { return V; }, get Z() { return Z; }, D, cardEl, say, tap: c => tapCard(c), ready: () => !!tap };
+  if (location.hostname === 'localhost') window.__t = { get S() { return S; }, get V() { return V; }, get Z() { return Z; }, D, unitOf, cardEl, say, tap: c => tapCard(c), ready: () => !!tap };
 })();
