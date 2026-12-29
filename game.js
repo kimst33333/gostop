@@ -245,13 +245,22 @@
     const f = V.floor.filter(x => x < 48 && E.mon(x) === E.mon(c)), same = V.hands[0].filter(x => x < 48 && E.mon(x) === E.mon(c));
     return f.length === 3 ? [[c, ...f]] : f.length === 1 && same.length === 3 ? [[...same, ...f]] : f.map(x => [c, x]);
   }
+  /* 짝마다 다른 색(손패와 바닥이 같은 색). 앞쪽일수록 서로 잘 구분되는 순서. 한번 정한 색은 그 짝이 있는 동안 안 바뀐다 */
+  const TONE = [['#f6cf4f', '#1e1a22'], ['#86c5ee', '#1e1a22'], ['#f0906a', '#1e1a22'], ['#bfa0ea', '#1e1a22'], ['#2f9c95', '#fff'], ['#f9bfd3', '#1e1a22'], ['#4a68b0', '#fff'], ['#855426', '#fff']];
+  let tone = {};
   function hints(on) {
-    // 짝이 되는 패는 손과 바닥 양쪽에 굵은 노란 띠 + 같은 달 숫자를 크게, 짝 없는 손패는 살짝 어둡게
+    // 짝이 되는 패는 손과 바닥 양쪽에 굵은 색 띠 + 같은 달 숫자를 크게, 짝 없는 손패는 살짝 어둡게
     const mine = V.hands[0], months = V.floor.filter(c => !E.joker(c)).map(E.mon), hit = c => c < 48 && months.includes(E.mon(c)), any = mine.some(hit);
+    if (on) {
+      const ms = [...new Set(mine.filter(hit).map(E.mon))], old = tone; tone = {};
+      ms.forEach(m => { if (m in old) tone[m] = old[m]; });
+      ms.forEach(m => { if (!(m in tone)) { const u = Object.values(tone), i = TONE.findIndex((_, k) => !u.includes(k)); tone[m] = i < 0 ? m % TONE.length : i; } });
+    }
     cardEl.forEach((e, c) => {
       const inHand = !!on && mine.includes(c), pair = inHand ? hit(c) : !!on && c < 48 && V.floor.includes(c) && mine.some(h => h < 48 && E.mon(h) === E.mon(c));
       e.classList.toggle('can', !!on && c >= 50 || inHand && (pair || E.joker(c))); e.classList.toggle('fit', pair && !inHand); e.classList.toggle('dim', inHand && any && !pair && !E.joker(c));
       e.toggleAttribute('data-m', pair);
+      if (pair) { const t = TONE[tone[E.mon(c)]]; e.style.setProperty('--tone', t[0]); e.style.setProperty('--on', t[1]); }
       const tg = e.querySelector('.tag'); if (!tg) return;
       if (!pair) { tg.innerHTML = ''; return; }
       // 바닥 패에는 그 패 자신이 보태는 것만
@@ -403,7 +412,7 @@
   function apply() { Sound.opt.sfx = !!D.set.sfx; Sound.opt.talk = !!D.set.talk; document.documentElement.style.setProperty('--sp', D.set.sp); }
   $('openSet').onclick = () => { Sound.init(); settings(); };
   $('openRules').onclick = () => ask(`<h2>규칙</h2><div class="rules">
-    <p>같은 달 그림끼리 짝을 맞춰 가져옵니다. 노란 띠가 뜬 패는 짝이 있어요. 손패와 바닥에서 노란 숫자가 같은 것끼리 짝이에요. 패 아래에 '홍단!'이라고 뜨면 그 패를 내서 홍단이 완성된다는 뜻이고, '홍단 2/3'은 석 장 중 두 장째라는 뜻이에요. <b>7점</b>이 되면 고나 스톱을 고릅니다.</p>
+    <p>같은 달 그림끼리 짝을 맞춰 가져옵니다. 색 띠가 뜬 패는 짝이 있어요. 손패와 바닥에서 <b>색과 숫자가 같은 것끼리</b> 짝이에요. 패 아래에 '홍단!'이라고 뜨면 그 패를 내서 홍단이 완성된다는 뜻이고, '홍단 2/3'은 석 장 중 두 장째라는 뜻이에요. <b>7점</b>이 되면 고나 스톱을 고릅니다.</p>
     <h3>점수</h3><p>광 3장 3점(비광이 끼면 2점), 4장 4점, 5장 15점<br>고도리(새 그림 3장) 5점<br>홍단·청단·초단 각각 3점<br>열끗 5장, 띠 5장부터 1점, 한 장 늘 때마다 1점<br>피 10장부터 1점, 한 장 늘 때마다 1점(쌍피는 2장, 쓰리피는 3장)<br>9월 술잔은 열끗과 쌍피 중 유리한 쪽으로 저절로 셉니다</p>
     <h3>보너스 패</h3><p>2피와 3피가 한 장씩 있어요. 내면 내 피가 되고, 상대 피도 한 장 가져오고, 새 패를 한 장 받아 이어서 칩니다. 뒤집다 나와도 내 거예요. 뻑이 나면 같이 묶여요.</p>
     <h3>미션</h3><p>판마다 하나씩 나와요. 이긴 사람이 미션을 했으면 그만큼 배가 됩니다.<br>무조건: 누가 이겨도 몇 배<br>그림 패: 이긴 사람이 가진 그림 한 장마다 +1배<br>먼저 모으기: 광 2장, 열끗 3장, 띠 4장 중 하나를 먼저 모은 사람<br>콤보: 낸 패와 뒤집은 패가 둘 다 맞을 때마다 +1배(5배까지)</p>
